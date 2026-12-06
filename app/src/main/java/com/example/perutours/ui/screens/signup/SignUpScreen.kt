@@ -50,6 +50,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
+import com.example.perutours.ui.components.AccountPrivacyLinks
 import com.example.perutours.ui.components.PeruToursTopBar
 import com.example.perutours.ui.components.ScreenHorizontalPadding
 
@@ -272,6 +273,8 @@ fun SignUpScreen(
                 ) {
                     Text("¿Ya tienes cuenta? Inicia sesión")
                 }
+
+                AccountPrivacyLinks(modifier = Modifier.align(Alignment.CenterHorizontally))
             }
         }
     }

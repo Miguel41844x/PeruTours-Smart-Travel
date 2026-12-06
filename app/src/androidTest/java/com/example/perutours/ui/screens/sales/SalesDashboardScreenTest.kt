@@ -41,6 +41,8 @@ class SalesDashboardScreenTest {
         compose.onNodeWithText("Ingresos aprobados").assertIsDisplayed()
         dashboard.performScrollToNode(hasText("50%"))
         compose.onNodeWithText("50%").assertIsDisplayed()
+        dashboard.performScrollToNode(hasText("Cotizaciones por estado"))
+        compose.onNodeWithText("Cotizaciones por estado").assertIsDisplayed()
         dashboard.performScrollToNode(hasText("Cusco, Perú"))
         compose.onNodeWithText("Cusco, Perú").assertIsDisplayed()
     }

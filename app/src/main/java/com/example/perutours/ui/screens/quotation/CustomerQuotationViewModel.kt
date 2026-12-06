@@ -169,7 +169,7 @@ class CustomerQuotationViewModel(
             error.localizedMessage?.takeIf(String::isNotBlank) ?: fallback
         error is FirebaseFirestoreException &&
             error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED ->
-            "No tienes permiso para realizar esta acción. Vuelve a iniciar sesión."
+            "No pudimos realizar la acción con tu cuenta. Actualiza la cotización y, si el problema sigue, avisa a la agencia."
         error is FirebaseFirestoreException &&
             error.code == FirebaseFirestoreException.Code.UNAVAILABLE ->
             "No hay conexión con el servidor. Revisa tu internet e inténtalo nuevamente."

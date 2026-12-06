@@ -22,7 +22,7 @@ import {
   assertSucceeds,
   assertFails
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { deleteField, doc, getDoc, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -205,15 +205,17 @@ const reservationDoc = (overrides = {}) => ({
 });
 
 // Flujo 2: cliente acepta (dos tandas, igual que acceptQuotation).
-const clientAcceptTanda1 = (db, respondedAt = Date.now()) => {
+const clientAcceptTanda1 = (db, respondedAt = Date.now(), reservationOverrides = {}, quotationOverrides = {}) => {
   const batch = writeBatch(db);
   batch.set(doc(db, 'reservations', QUOTATION_ID), reservationDoc({
-    createdAtMillis: respondedAt
+    createdAtMillis: respondedAt,
+    ...reservationOverrides
   }));
   batch.update(doc(db, 'cotizaciones', QUOTATION_ID), {
     status: 'Aceptada',
     respondedAtMillis: respondedAt,
-    reservationId: QUOTATION_ID
+    reservationId: QUOTATION_ID,
+    ...quotationOverrides
   });
   return batch.commit();
 };
@@ -414,6 +416,27 @@ describe('HU05/HU06: cotizaciones y reservas (flujo completo)', () => {
 
   it('cliente acepta la cotizacion y crea la reserva', async () => {
     await assertSucceeds(clientAcceptTx(dbAs(CLIENT_UID)));
+  });
+
+  it('acepta servicios antiguos cuando la reserva conserva sus mapas originales', async () => {
+    const db = dbAs(CLIENT_UID);
+    const quotationRef = doc(db, 'cotizaciones', QUOTATION_ID);
+    const services = (await getDoc(quotationRef)).data().services;
+    const servicesWithDefaults = services.map(service => ({
+      ...service, catalogServiceId: '', destinationId: '', providerId: '',
+      description: '', requiresScheduling: true
+    }));
+
+    await assertFails(clientAcceptTanda1(db, Date.now(), { services: servicesWithDefaults }));
+    await testEnv.withSecurityRulesDisabled(context =>
+      updateDoc(doc(context.firestore(), 'cotizaciones', QUOTATION_ID), {
+        latestObservation: deleteField()
+      })
+    );
+    await assertSucceeds(clientAcceptTanda1(
+      db, Date.now(), { services }, { latestObservation: '' }
+    ));
+    await assertSucceeds(clientAcceptTanda2(db));
   });
 
   it('el agente NO puede aceptar la cotizacion en nombre del cliente', async () => {

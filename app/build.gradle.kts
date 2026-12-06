@@ -14,7 +14,7 @@ android {
     defaultConfig {
         applicationId = "com.example.perutours"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -52,6 +52,8 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // El bundle de Play usa Firebase AI Logic sin distribuir una clave REST privada.
+            buildConfigField("String", "GEMINI_API_KEY", "\"\"")
         }
     }
 
@@ -63,6 +65,12 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.applicationId.set("pe.perutours.smarttravel")
     }
 }
 
@@ -91,6 +99,7 @@ dependencies {
     // Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.ai)
+    implementation(libs.firebase.app.check.play.integrity)
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.storage)

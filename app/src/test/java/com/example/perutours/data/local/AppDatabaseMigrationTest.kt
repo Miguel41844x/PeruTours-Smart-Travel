@@ -64,7 +64,12 @@ class AppDatabaseMigrationTest {
         helper.writableDatabase
         helper.close()
         val database = Room.databaseBuilder(context, AppDatabase::class.java, name)
-            .addMigrations(AppDatabase.MIGRATION_6_7, AppDatabase.MIGRATION_7_8, AppDatabase.MIGRATION_8_9)
+            .addMigrations(
+                AppDatabase.MIGRATION_6_7,
+                AppDatabase.MIGRATION_7_8,
+                AppDatabase.MIGRATION_8_9,
+                AppDatabase.MIGRATION_9_10
+            )
             .allowMainThreadQueries().build()
         try {
             database.openHelper.writableDatabase.query(

@@ -6,6 +6,8 @@ import android.app.NotificationManager
 import android.os.Build
 import com.example.perutours.di.appModule
 import com.example.perutours.service.PeruToursApplicationChannels
+import com.google.firebase.appcheck.FirebaseAppCheck
+import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
@@ -13,6 +15,12 @@ class PeruToursApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+
+        if (!BuildConfig.DEBUG) {
+            FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+                PlayIntegrityAppCheckProviderFactory.getInstance()
+            )
+        }
 
         startKoin {
             androidContext(this@PeruToursApplication)

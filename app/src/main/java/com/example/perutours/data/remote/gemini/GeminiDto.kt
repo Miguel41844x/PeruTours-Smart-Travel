@@ -22,7 +22,8 @@ data class GeminiContent(
 )
 
 data class GeminiPart(
-    val text: String
+    val text: String,
+    val thought: Boolean? = null
 )
 
 data class GeminiGenerationConfig(
@@ -49,7 +50,7 @@ data class GeminiCandidate(
     val content: GeminiContent? = null,
     val finishReason: String? = null
 ) {
-    /** Texto completo de la respuesta: une todas las partes de texto del candidato. */
+    /** Une las partes de la respuesta visibles al usuario. */
     fun text(): String =
-        content?.parts?.mapNotNull { it.text }?.joinToString("").orEmpty()
+        content?.parts?.filterNot { it.thought == true }?.mapNotNull { it.text }?.joinToString("").orEmpty()
 }

@@ -20,6 +20,7 @@ import com.example.perutours.ui.components.*
 import com.example.perutours.ui.screens.sales.components.DestinationDemandBarChart
 import com.example.perutours.ui.screens.sales.components.DestinationRanking
 import com.example.perutours.ui.screens.sales.components.MonthlyRevenueLineChart
+import com.example.perutours.ui.screens.sales.components.QuotationStatusBarChart
 import org.koin.androidx.compose.koinViewModel
 import java.util.Locale
 
@@ -131,6 +132,11 @@ fun SalesDashboardScreen(onLogout: () -> Unit, viewModel: SalesDashboardViewMode
                                 DashboardMetric("Conversión a venta", "${analytics.conversionRate.toInt()}%",
                                     "${analytics.approvedSales} ventas aprobadas", Icons.Default.Assessment, Modifier.weight(1f).fillMaxHeight())
                             }
+                        }
+                    }
+                    item {
+                        DashboardSection("Cotizaciones por estado", "Distribución de las propuestas enviadas a los clientes.") {
+                            QuotationStatusBarChart(analytics.quotationStatuses)
                         }
                     }
                     item {

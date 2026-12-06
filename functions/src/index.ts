@@ -7,7 +7,7 @@ import {initializeApp} from "firebase-admin/app";
 import {getFirestore} from "firebase-admin/firestore";
 import {getMessaging} from "firebase-admin/messaging";
 
-setGlobalOptions({maxInstances: 10});
+setGlobalOptions({region: "southamerica-west1", maxInstances: 10});
 
 initializeApp();
 

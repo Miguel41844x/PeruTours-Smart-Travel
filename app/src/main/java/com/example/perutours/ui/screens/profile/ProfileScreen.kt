@@ -95,6 +95,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.perutours.data.model.TravelProfileOptions
+import com.example.perutours.ui.components.AccountPrivacyLinks
 import com.example.perutours.ui.components.NotificationSettingsCard
 import com.example.perutours.ui.components.PeruToursTopBar
 import com.example.perutours.ui.components.ScreenHorizontalPadding
@@ -336,6 +337,8 @@ fun ProfileScreen(
                     )
 
                     NotificationSettingsCard()
+
+                    AccountPrivacyLinks(showDeletion = true)
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 

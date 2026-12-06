@@ -6,6 +6,11 @@
   "storage": {
     "rules": "storage.rules"
   },
+  "hosting": {
+    "site": "peru-tours-bc8f8",
+    "public": "play-support",
+    "ignore": ["**/.*", "**/node_modules/**"]
+  },
   "functions": [
     {
       "source": "functions",

@@ -41,6 +41,35 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:110426677713:android:292d62771dc85c458400f0",
+        "android_client_info": {
+          "package_name": "pe.perutours.smarttravel"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "110426677713-gpnd0s3t5h6j06dh4130m05qh309b970.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCEoWYwWE9bB6UJ58V1u_zjeSlG8c_eLsE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "110426677713-gpnd0s3t5h6j06dh4130m05qh309b970.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"

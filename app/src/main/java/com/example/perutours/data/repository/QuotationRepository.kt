@@ -300,27 +300,41 @@ class QuotationRepository(
                 throw IllegalStateException("La cotización ya venció.")
             }
 
+            // Firestore exige que la reserva conserve los valores de la propuesta.
+            // Al convertir servicios antiguos a Kotlin se agregan campos por defecto
+            // que no estaban en la cotización. Copiamos los mapas originales.
+            val services = snapshot.get("services") as? List<*>
+                ?: error("La cotización no tiene servicios registrados. Pide al agente que la revise.")
+            val packageSnapshot = snapshot.get("packageSnapshot")
+                ?: if (quotation.packageId.isBlank()) emptyMap<String, Any>()
+                else error("La cotización no tiene el detalle del paquete. Pide al agente que la revise.")
+
             val respondedAt = System.currentTimeMillis()
-            val reservation = Reservation(
-                id = reservationRef.id,
-                quotationId = quotation.id,
-                requestId = quotation.requestId,
-                clientId = quotation.clientId,
-                agentId = quotation.agentId,
-                packageId = quotation.packageId,
-                destinationId = quotation.destinationId,
-                packageSnapshot = quotation.packageSnapshot,
-                destination = quotation.destination,
-                originCity = travelRequest.originCity,
-                departureAtMillis = travelRequest.departureAtMillis,
-                returnAtMillis = travelRequest.returnAtMillis,
-                travelerCount = quotation.travelerCount,
-                services = quotation.services,
-                totalAmount = quotation.totalAmount,
-                currency = quotation.currency,
-                validityDate = quotation.validityDate,
-                conditions = quotation.conditions,
-                createdAtMillis = respondedAt
+            val reservation = mapOf(
+                "id" to reservationRef.id,
+                "quotationId" to quotation.id,
+                "requestId" to quotation.requestId,
+                "clientId" to quotation.clientId,
+                "agentId" to quotation.agentId,
+                "packageId" to quotation.packageId,
+                "destinationId" to quotation.destinationId,
+                "packageSnapshot" to packageSnapshot,
+                "destination" to quotation.destination,
+                "originCity" to travelRequest.originCity,
+                "departureAtMillis" to travelRequest.departureAtMillis,
+                "returnAtMillis" to travelRequest.returnAtMillis,
+                "travelerCount" to quotation.travelerCount,
+                "services" to services,
+                "totalAmount" to quotation.totalAmount,
+                "currency" to quotation.currency,
+                "validityDate" to quotation.validityDate,
+                "conditions" to quotation.conditions,
+                "status" to Reservation.STATUS_CONFIRMED,
+                "createdAtMillis" to respondedAt,
+                "paymentId" to "",
+                "paymentVoucherUrl" to "",
+                "paymentMethod" to "",
+                "paidAtMillis" to null
             )
 
             transaction.set(reservationRef, reservation)
@@ -329,14 +343,15 @@ class QuotationRepository(
                 mapOf(
                     "status" to Quotation.STATUS_ACCEPTED,
                     "respondedAtMillis" to respondedAt,
-                    "reservationId" to reservation.id
+                    "latestObservation" to quotation.latestObservation,
+                    "reservationId" to reservationRef.id
                 )
             )
 
             quotation.copy(
                 status = Quotation.STATUS_ACCEPTED,
                 respondedAtMillis = respondedAt,
-                reservationId = reservation.id
+                reservationId = reservationRef.id
             )
         }.await().also { acceptedQuotation ->
             // Segunda escritura: el estado de la solicitud viaja en una
